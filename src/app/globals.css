@@ -1,5 +1,5 @@
-/* Updated: 2025-11-14T16:13:48.370Z */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+/* Clean Design System */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -9,8 +9,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: var(--font-geist-mono);
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  --font-serif-editorial: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,9 +47,9 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --color-destructive-foreground: var(--destructive-foreground);
-  --font-geist-mono: var(----font-geist-mono);
-  --font-geist-sans: var(----font-geist-sans);
-  --radius: var(----radius);
+  --font-geist-mono: var(--font-mono);
+  --font-geist-sans: var(--font-sans);
+  --radius: var(--radius);
 }
 
 :root {
@@ -84,8 +86,6 @@
   --sidebar-border: #e2e8f0;
   --sidebar-ring: #3b82f6;
   --destructive-foreground: oklch(1 0 0);
-  --font-geist-sans: "Geist Sans", sans-serif;
-  --font-geist-mono: "Geist Mono", monospace;
 }
 
 .dark {
@@ -130,54 +130,43 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.5;
-    /* Mobile-friendly touch scrolling */
     -webkit-overflow-scrolling: touch;
-    /* Prevent zoom on double tap */
     touch-action: manipulation;
   }
 
-  /* Improve text rendering on mobile */
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-size-adjust: 100%;
   }
 
-  /* Mobile performance optimizations */
-  @media (max-width: 768px) {
-    * {
-      /* Use GPU acceleration for transforms */
-      -webkit-transform: translateZ(0);
-      transform: translateZ(0);
-      /* Optimize repaints */
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-    }
-    
-    /* Disable expensive animations on mobile */
-    .animate-shimmer,
-    .animate-subtle-shimmer {
-      animation: none !important;
-    }
-  }
-
   h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
     font-weight: 600;
   }
 
-  /* Optimize for mobile performance */
-  @media (max-width: 768px) {
-    /* Reduce motion for better performance */
-    @media (prefers-reduced-motion: no-preference) {
-      * {
-        animation-duration: 0.5s !important;
-        transition-duration: 0.2s !important;
-      }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
   }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif-editorial);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
 }
 
 .glass {
@@ -192,7 +181,6 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Reduce blur on mobile for better performance */
 @media (max-width: 768px) {
   .glass {
     backdrop-filter: blur(4px);
@@ -211,7 +199,7 @@
 }
 
 .grid-bg {
-  background-image: 
+  background-image:
     linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
   background-size: 50px 50px;
@@ -219,9 +207,9 @@
 }
 
 .dark .grid-bg {
-  background-image: 
-    linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+  background-image:
+    linear-gradient(rgba(139, 92, 246, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.08) 1px, transparent 1px);
 }
 
 .typing-cursor::after {
@@ -238,42 +226,34 @@
   scroll-behavior: smooth;
 }
 
-/* Hide Next.js error overlay portal */
 nextjs-portal {
   display: none !important;
 }
 
 @keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  50% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(100%); }
+  100% { transform: translateX(100%); }
 }
 
 @keyframes subtle-shimmer {
-  0% {
-    box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
-  }
-  100% {
-    box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
-  }
+  0% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.2); }
+  50% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.4); }
+  100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.2); }
 }
 
 @keyframes rotate-full {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.animate-twinkle {
+  animation: twinkle 4s ease-in-out infinite;
 }
 
 /* Hide scrollbar for Chrome, Safari, Edge */

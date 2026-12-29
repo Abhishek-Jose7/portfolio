@@ -13,29 +13,17 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("dark")
-  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setMounted(true)
-    const savedTheme = localStorage.getItem("theme") as Theme | null
-    if (savedTheme) {
-      setTheme(savedTheme)
-      document.documentElement.classList.toggle("dark", savedTheme === "dark")
-    } else {
-      document.documentElement.classList.add("dark")
-    }
+    document.documentElement.classList.add("dark")
+    document.documentElement.classList.remove("light")
   }, [])
 
   const toggleTheme = () => {
-    // Theme toggle disabled as per user request
     setTheme("dark")
     localStorage.setItem("theme", "dark")
     document.documentElement.classList.add("dark")
     document.documentElement.classList.remove("light")
-  }
-
-  if (!mounted) {
-    return null
   }
 
   return (

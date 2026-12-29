@@ -3,71 +3,92 @@ import React, { useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 interface MagnetLinesProps {
-    rows?: number;
-    columns?: number;
-    containerClassName?: string;
-    lineClassName?: string;
-    lineStyle?: React.CSSProperties;
+  rows?: number;
+  columns?: number;
+  containerClassName?: string;
+  lineClassName?: string;
+  lineStyle?: React.CSSProperties;
 }
 
 export const MagnetLines = ({
-    rows = 9,
-    columns = 9,
-    containerClassName,
-    lineClassName,
-    lineStyle,
+  rows = 8,
+  columns = 14,
+  containerClassName,
+  lineClassName,
+  lineStyle,
 }: MagnetLinesProps) => {
-    const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        const container = containerRef.current;
-        if (!container) return;
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
 
-        const items = container.querySelectorAll(".magnet-line");
+    const items = Array.from(container.querySelectorAll<HTMLElement>(".magnet-line"));
 
-        const handleMouseMove = (e: MouseEvent) => {
-            const rect = container.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const mouseY = e.clientY - rect.top;
+    const updateAngles = (clientX: number, clientY: number) => {
+      items.forEach((item) => {
+        const rect = item.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+        const closeness = Math.max(0, 1 - dist / 260);
 
-            items.forEach((item) => {
-                const itemRect = (item as HTMLElement).getBoundingClientRect();
-                const itemCenterX = itemRect.left + itemRect.width / 2 - rect.left;
-                const itemCenterY = itemRect.top + itemRect.height / 2 - rect.top;
+        item.style.transform = `rotate(${angle}deg) scaleX(${1 + closeness * 0.65})`;
+        item.style.opacity = `${0.12 + closeness * 0.65}`;
+        item.style.backgroundColor =
+          closeness > 0.45
+            ? "#ff4d2e"
+            : closeness > 0.2
+              ? "#c8ff00"
+              : "rgba(255, 255, 255, 0.22)";
+      });
+    };
 
-                const angle = Math.atan2(mouseY - itemCenterY, mouseX - itemCenterX);
-                const rotation = angle * (180 / Math.PI);
+    const handlePointerMove = (e: PointerEvent) => {
+      updateAngles(e.clientX, e.clientY);
+    };
 
-                (item as HTMLElement).style.transform = `rotate(${rotation}deg)`;
-            });
-        };
+    const handlePointerLeave = () => {
+      items.forEach((item) => {
+        item.style.transform = "rotate(-18deg) scaleX(1)";
+        item.style.opacity = "0.14";
+        item.style.backgroundColor = "rgba(255, 255, 255, 0.22)";
+      });
+    };
 
-        container.addEventListener("mousemove", handleMouseMove);
-        return () => container.removeEventListener("mousemove", handleMouseMove);
-    }, []);
+    window.addEventListener("pointermove", handlePointerMove);
+    document.addEventListener("mouseleave", handlePointerLeave);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("mouseleave", handlePointerLeave);
+    };
+  }, [rows, columns]);
 
-    const totalItems = rows * columns;
+  const totalItems = rows * columns;
 
-    return (
-        <div
-            ref={containerRef}
-            className={cn("grid gap-4 w-full h-full", containerClassName)}
-            style={{
-                gridTemplateColumns: `repeat(${columns}, 1fr)`,
-                gridTemplateRows: `repeat(${rows}, 1fr)`,
-            }}
-        >
-            {[...Array(totalItems)].map((_, i) => (
-                <div key={i} className="flex items-center justify-center w-full h-full">
-                    <div
-                        className={cn(
-                            "magnet-line w-8 h-1 bg-white/20 rounded-full transition-transform duration-75 ease-out will-change-transform",
-                            lineClassName
-                        )}
-                        style={lineStyle}
-                    />
-                </div>
-            ))}
+  return (
+    <div
+      ref={containerRef}
+      className={cn("grid gap-3 w-full h-full", containerClassName)}
+      style={{
+        gridTemplateColumns: `repeat(${columns}, 1fr)`,
+        gridTemplateRows: `repeat(${rows}, 1fr)`,
+      }}
+    >
+      {Array.from({ length: totalItems }).map((_, i) => (
+        <div key={i} className="flex items-center justify-center w-full h-full">
+          <div
+            className={cn(
+              "magnet-line w-6 h-[1.5px] bg-white/20 transition-transform duration-100 ease-out will-change-transform",
+              lineClassName
+            )}
+            style={{ transform: "rotate(-18deg)", opacity: 0.14, ...lineStyle }}
+          />
         </div>
-    );
+      ))}
+    </div>
+  );
 };

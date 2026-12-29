@@ -17,11 +17,11 @@ export function SketchesContent() {
     "/sketches/11.jpg",
     "/sketches/12.jpg",
     "/sketches/13.jpg",
-    ];
+  ]
 
   return (
-    <div style={{ width: '100%', height: '100%', position: 'absolute', inset: 0 }}>
-      <DomeGallery 
+    <div className="relative w-full h-full">
+      <DomeGallery
         images={sketchImages}
         grayscale={false}
         imageBorderRadius="20px"

@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { Send, User, Briefcase, Code } from "lucide-react"
+import { useState, useRef } from "react"
+import { Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -24,9 +24,10 @@ export function ChatInput({
   disabled = false,
   centered = false,
   currentPersona = "casual",
-  onPersonaChange
+  onPersonaChange,
 }: ChatInputProps) {
   const [message, setMessage] = useState("")
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -58,15 +59,24 @@ export function ChatInput({
   return (
     <div className={`w-full ${centered ? "max-w-3xl mx-auto" : ""}`}>
       <form onSubmit={handleSubmit} className="relative group">
-        <div className="relative rounded-[2rem] bg-gradient-to-br from-white/25 via-white/15 to-white/5 p-[1px] shadow-[0_4px_16px_0_rgba(0,0,0,0.25),inset_0_1px_0_0_rgba(255,255,255,0.6)] transition-all duration-300 hover:shadow-[0_8px_24px_0_rgba(0,0,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.7)]">
-          <div className="relative rounded-[2rem] bg-black/30 backdrop-blur-3xl w-full h-full">
+        <div className="relative rounded-[2rem] bg-gradient-to-br from-white/25 via-white/15 to-white/5 p-[1px] shadow-[0_4px_20px_0_rgba(0,0,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.4)] transition-all duration-300 hover:shadow-[0_8px_28px_0_rgba(139,92,246,0.25),inset_0_1px_0_0_rgba(255,255,255,0.5)]">
+          <div
+            onClick={(e) => {
+              if (!(e.target as HTMLElement).closest("button")) {
+                textareaRef.current?.focus()
+              }
+            }}
+            className="relative rounded-[2rem] bg-zinc-950/75 backdrop-blur-3xl w-full h-full cursor-text"
+          >
             <Textarea
+              ref={textareaRef}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={`Ask ${personaDisplayText[currentPersona]} anything...`}
+              placeholder={`Ask ${personaDisplayText[currentPersona]} anything... (try /tour or /stats)`}
               disabled={disabled}
-              className="relative min-h-[60px] max-h-[200px] w-full resize-none rounded-[2rem] border-0 bg-transparent px-14 py-4 text-base focus:outline-none focus:ring-0 placeholder:text-muted-foreground/50"
+              aria-label="Ask Abhishek AI a question"
+              className="relative z-10 min-h-[58px] max-h-[180px] w-full resize-none rounded-[2rem] border-0 bg-transparent px-14 py-4 text-sm md:text-base focus:outline-none focus:ring-0 focus-visible:ring-0 placeholder:text-muted-foreground/60 cursor-text"
               rows={1}
             />
 
@@ -78,13 +88,14 @@ export function ChatInput({
                     type="button"
                     size="icon"
                     variant="ghost"
-                    className="absolute bottom-3 left-3 h-9 w-9 rounded-full hover:bg-white/10 text-xl transition-transform hover:scale-110"
-                    title={`Current: ${currentPersona}`}
+                    className="absolute bottom-2.5 left-3 z-20 h-9 w-9 rounded-full hover:bg-white/10 text-xl transition-transform hover:scale-110"
+                    title={`Persona: ${currentPersona}`}
+                    aria-label="Switch AI persona"
                   >
                     {personaLabels[currentPersona]}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-52 p-2 bg-black/90 backdrop-blur-xl border-white/10">
+                <DropdownMenuContent align="start" className="w-56 p-2 bg-zinc-950/95 backdrop-blur-xl border-white/10">
                   <DropdownMenuItem onClick={() => onPersonaChange("professional")} className="rounded-lg focus:bg-white/10">
                     <div className="flex items-center gap-3 py-1">
                       <span className="text-xl">💼</span>
@@ -117,12 +128,13 @@ export function ChatInput({
             )}
 
             {/* Send Button */}
-            <div className="absolute bottom-3 right-3">
+            <div className="absolute bottom-2.5 right-3 z-20">
               <Button
                 type="submit"
                 size="icon"
                 disabled={disabled || !message.trim()}
-                className="h-9 w-9 rounded-full bg-primary hover:bg-primary/90 transition-all duration-300 shadow-lg shadow-primary/20 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+                aria-label="Send message"
+                className="h-9 w-9 rounded-full bg-primary hover:bg-primary/90 transition-all duration-300 shadow-lg shadow-primary/20 hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
               >
                 <Send className="h-4 w-4" />
               </Button>

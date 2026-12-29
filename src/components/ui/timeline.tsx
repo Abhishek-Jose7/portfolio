@@ -1,83 +1,97 @@
 "use client";
-import {
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-  motion,
-} from "framer-motion";
+
+import { useScroll, useTransform, motion } from "framer-motion";
 import React, { useEffect, useRef, useState } from "react";
 
 interface TimelineEntry {
+  id: string;
   title: string;
+  subtitle?: string;
   content: React.ReactNode;
 }
 
-export const Timeline = ({ data }: { data: TimelineEntry[] }) => {
+export const Timeline = ({
+  data,
+  scrollContainerRef,
+}: {
+  data: TimelineEntry[];
+  scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
+}) => {
   const ref = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
 
   useEffect(() => {
-    if (ref.current) {
-      const rect = ref.current.getBoundingClientRect();
-      setHeight(rect.height);
-    }
-  }, [ref]);
+    const updateHeight = () => {
+      if (ref.current) {
+        setHeight(ref.current.scrollHeight);
+      }
+    };
+    updateHeight();
+    const ro = new ResizeObserver(updateHeight);
+    if (ref.current) ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, [data]);
 
   const { scrollYProgress } = useScroll({
+    container: scrollContainerRef,
     target: containerRef,
-    offset: ["start 10%", "end 50%"],
+    offset: ["start 65%", "end end"],
   });
 
-  const heightTransform = useTransform(scrollYProgress, [0, 1], [0, height]);
-  const opacityTransform = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
+  const heightTransform = useTransform(scrollYProgress, [0, 1], [0, Math.max(height, 100)]);
+  const opacityTransform = useTransform(scrollYProgress, [0, 0.08], [0.25, 1]);
 
   return (
-    <div
-      className="w-full font-sans md:px-10"
-      ref={containerRef}
-    >
-      <div className="max-w-7xl mx-auto pt-4 px-4 md:px-8 lg:px-10">
-        <h2 className="text-lg md:text-4xl mb-4 text-black dark:text-white max-w-4xl">
-          My experience
-        </h2>
-      </div>
-
-      <div ref={ref} className="relative max-w-7xl mx-auto pb-20">
+    <div className="w-full font-sans" ref={containerRef}>
+      <div ref={ref} className="relative mx-auto pb-16">
         {data.map((item, index) => (
           <div
-            key={index}
-            className="flex justify-start pt-10 md:pt-20 md:gap-10"
+            key={item.id}
+            id={`timeline-item-${item.id}`}
+            className="flex justify-start pt-8 md:pt-14 md:gap-8"
           >
-            <div className="sticky flex flex-col md:flex-row z-40 items-center top-40 self-start max-w-xs lg:max-w-sm md:w-full">
-              <div className="h-10 absolute left-3 md:left-3 w-10 rounded-full bg-white dark:bg-black flex items-center justify-center">
-                <div className="h-4 w-4 rounded-full bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 p-2" />
+            <div className="sticky flex flex-col md:flex-row z-20 items-start top-10 self-start max-w-[140px] md:max-w-[200px] md:w-full">
+              <div className="h-9 absolute left-2 md:left-3 w-9 rounded-full bg-zinc-950 border border-violet-500/40 flex items-center justify-center shadow-[0_0_20px_rgba(139,92,246,0.3)]">
+                <div className="h-3 w-3 rounded-full bg-gradient-to-br from-violet-400 to-cyan-400" />
               </div>
-              <h3 className="hidden md:block text-xl md:pl-20 md:text-5xl font-bold text-neutral-500 dark:text-neutral-500 ">
-                {item.title}
-              </h3>
+              <div className="hidden md:block pl-16">
+                <h3 className="text-3xl lg:text-4xl font-bold font-display text-white/90 tracking-tight">
+                  {item.title}
+                </h3>
+                {item.subtitle && (
+                  <p className="text-[11px] font-mono-tech uppercase tracking-wider text-violet-300/80 mt-1">
+                    {item.subtitle}
+                  </p>
+                )}
+              </div>
             </div>
 
-            <div className="relative pl-20 pr-4 md:pl-4 w-full">
-              <h3 className="md:hidden block text-2xl mb-4 text-left font-bold text-neutral-500 dark:text-neutral-500">
-                {item.title}
-              </h3>
-              {item.content}{" "}
+            <div className="relative pl-14 md:pl-2 w-full">
+              <div className="md:hidden mb-4">
+                <h3 className="text-2xl font-bold font-display text-white">{item.title}</h3>
+                {item.subtitle && (
+                  <p className="text-[11px] font-mono-tech uppercase tracking-wider text-violet-300/80">
+                    {item.subtitle}
+                  </p>
+                )}
+              </div>
+              {item.content}
             </div>
           </div>
         ))}
+
+        {/* Vertical Scroll Beam */}
         <div
-          style={{
-            height: height + "px",
-          }}
-          className="absolute md:left-8 left-8 top-0 overflow-hidden w-[2px] bg-gradient-to-b from-transparent from-[0%] via-neutral-300 dark:via-neutral-700 to-transparent to-[99%] [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_90%,transparent_100%)]"
+          style={{ height: `${height}px` }}
+          className="absolute left-6 md:left-7 top-0 overflow-hidden w-[2px] bg-gradient-to-b from-transparent via-white/15 to-transparent"
         >
           <motion.div
             style={{
               height: heightTransform,
               opacity: opacityTransform,
             }}
-            className="absolute inset-x-0 top-0 w-[2px] bg-gradient-to-t from-blue-500 via-blue-400 to-transparent from-[0%] via-[10%] rounded-full z-10"
+            className="absolute inset-x-0 top-0 w-[2px] bg-gradient-to-b from-violet-500 via-cyan-400 to-violet-500 rounded-full z-10 shadow-[0_0_12px_rgba(139,92,246,0.8)]"
           />
         </div>
       </div>

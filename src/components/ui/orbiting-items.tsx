@@ -1,23 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
+export interface OrbitSkillItem {
+  id: string;
+  icon: React.ReactNode;
+  name: string;
+  level: number;
+  years: number;
+  category: string;
+}
+
 interface OrbitingItemsProps {
-  items: Array<{
-    icon: React.ReactNode;
-    name: string;
-    level: number;
-    years: number;
-  }>;
-  outerItems?: Array<{
-    icon: React.ReactNode;
-    name: string;
-    level: number;
-    years: number;
-  }>;
-  onItemClick?: (item: { name: string; level: number; years: number }) => void;
+  items: OrbitSkillItem[];
+  outerItems?: OrbitSkillItem[];
+  selectedId?: string | null;
+  highlightedIds?: Set<string>;
+  isPaused?: boolean;
+  speed?: "slow" | "normal" | "fast";
+  centerContent?: React.ReactNode;
+  onItemSelect?: (item: OrbitSkillItem) => void;
+  onItemHover?: (item: OrbitSkillItem | null) => void;
 }
 
 const calculateItemStyle = ({
@@ -42,125 +46,127 @@ const calculateItemStyle = ({
 export default function OrbitingItems({
   items,
   outerItems,
-  onItemClick,
+  selectedId,
+  highlightedIds,
+  isPaused = false,
+  speed = "normal",
+  centerContent,
+  onItemSelect,
+  onItemHover,
 }: OrbitingItemsProps) {
-  const [hoveredIndex, setHoveredIndex] = useState<{ circle: 'inner' | 'outer', index: number } | null>(null);
-  const [hoveredRing, setHoveredRing] = useState<'inner' | 'outer' | null>(null);
+  const [hoveredRing, setHoveredRing] = useState<"inner" | "outer" | null>(null);
 
-  return (
-    <div className="flex items-center justify-center w-full h-full min-h-[300px] md:min-h-[600px]">
-      <div className="relative w-full max-w-[280px] aspect-square md:w-[500px] md:h-[500px] md:max-w-none">
-        {/* Inner circle border */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-[60%] h-[60%] rounded-full border-2 border-border/60" />
-        </div>
+  const innerDuration = speed === "slow" ? "65s" : speed === "fast" ? "20s" : "40s";
+  const outerDuration = speed === "slow" ? "80s" : speed === "fast" ? "26s" : "52s";
 
-        {/* Outer circle border */}
-        {outerItems && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-[90%] h-[90%] rounded-full border-2 border-border/60" />
-          </div>
-        )}
+  const renderPlanet = (
+    item: OrbitSkillItem,
+    index: number,
+    totalItems: number,
+    radius: number,
+    ring: "inner" | "outer",
+    duration: string
+  ) => {
+    const isSelected = selectedId === item.id;
+    const isDimmed = highlightedIds && highlightedIds.size > 0 && !highlightedIds.has(item.id);
+    const ringPaused = isPaused || hoveredRing === ring;
 
-        {/* Inner circle container - rotates */}
-        <div
+    return (
+      <div
+        key={item.id}
+        className="absolute pointer-events-auto"
+        style={{
+          ...calculateItemStyle({ index, radius, totalItems }),
+          transform: "translate(-50%, -50%)",
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => onItemSelect?.(item)}
+          onMouseEnter={() => {
+            setHoveredRing(ring);
+            onItemHover?.(item);
+          }}
+          onMouseLeave={() => {
+            setHoveredRing(null);
+            onItemHover?.(null);
+          }}
+          style={{
+            animation: `${ring === "inner" ? "spin" : "spin"} ${duration} linear infinite ${
+              ring === "inner" ? "reverse" : "normal"
+            }`,
+            animationPlayState: ringPaused ? "paused" : "running",
+          }}
+          title={`${item.name} — ${item.level}%`}
+          aria-label={`${item.name} (${item.level}%)`}
           className={cn(
-            "absolute inset-0 pointer-events-none animate-[spin_40s_linear_infinite]",
-            hoveredRing === 'inner' && "[animation-play-state:paused]"
+            "flex h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12 items-center justify-center rounded-full backdrop-blur-xl border transition-all duration-300 cursor-pointer relative group",
+            isSelected
+              ? "bg-violet-500/30 border-violet-300 scale-125 shadow-[0_0_24px_rgba(139,92,246,0.75)] z-20"
+              : "bg-zinc-950/85 border-white/15 hover:scale-115 hover:border-violet-400/60 hover:bg-zinc-900",
+            isDimmed && "opacity-25 scale-90"
           )}
         >
-          {items.map((item, index) => {
-            const isHovered = hoveredIndex?.circle === 'inner' && hoveredIndex?.index === index;
-            return (
-              <div
-                key={index}
-                className="absolute pointer-events-auto"
-                style={{
-                  ...calculateItemStyle({
-                    index,
-                    radius: 30,
-                    totalItems: items.length,
-                  }),
-                  transform: "translate(-50%, -50%)",
-                }}
-              >
-                <div
-                  className={cn(
-                    "flex h-10 w-10 md:h-14 md:w-14 items-center justify-center rounded-full bg-black/40 backdrop-blur-md border border-white/10 cursor-pointer transition-all hover:scale-110 hover:border-white/30 hover:bg-black/60 animate-[spin_40s_linear_infinite_reverse]",
-                    hoveredRing === 'inner' && "[animation-play-state:paused]",
-                    isHovered && "scale-125 border-white/40 bg-black/70"
-                  )}
-                  onMouseEnter={() => {
-                    if (window.matchMedia("(hover: hover)").matches) {
-                      setHoveredIndex({ circle: 'inner', index });
-                      setHoveredRing('inner');
-                    }
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredIndex(null);
-                    setHoveredRing(null);
-                  }}
-                  onClick={() => onItemClick?.(item)}
-                >
-                  {item.icon}
-                </div>
-              </div>
-            );
-          })}
+          {item.icon}
+          <span className="pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/90 border border-white/15 px-2 py-0.5 text-[10px] font-mono-tech text-white opacity-0 group-hover:opacity-100 transition-opacity">
+            {item.name}
+          </span>
+        </button>
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex items-center justify-center w-full py-4">
+      <div className="relative w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] md:w-[460px] md:h-[460px] my-2">
+        {/* Ambient Reactor Glow */}
+        <div className="absolute inset-[18%] rounded-full bg-violet-600/15 blur-3xl pointer-events-none" />
+
+        {/* Inner orbit ring */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="w-[62%] h-[62%] rounded-full border border-dashed border-violet-400/25" />
         </div>
 
-        {/* Outer circle container - rotates reverse */}
+        {/* Outer orbit ring */}
         {outerItems && (
-          <div
-            className={cn(
-              "absolute inset-0 pointer-events-none animate-[spin_50s_linear_infinite_reverse]",
-              hoveredRing === 'outer' && "[animation-play-state:paused]"
-            )}
-          >
-            {outerItems.map((item, index) => {
-              const isHovered = hoveredIndex?.circle === 'outer' && hoveredIndex?.index === index;
-              return (
-                <div
-                  key={index}
-                  className="absolute pointer-events-auto"
-                  style={{
-                    ...calculateItemStyle({
-                      index,
-                      radius: 45,
-                      totalItems: outerItems.length,
-                    }),
-                    transform: "translate(-50%, -50%)",
-                  }}
-                >
-                  <div
-                    className={cn(
-                      "flex h-10 w-10 md:h-14 md:w-14 items-center justify-center rounded-full bg-black/40 backdrop-blur-md border border-white/10 cursor-pointer transition-all hover:scale-110 hover:border-white/30 hover:bg-black/60 animate-[spin_50s_linear_infinite]",
-                      hoveredRing === 'outer' && "[animation-play-state:paused]",
-                      isHovered && "scale-125 border-white/40 bg-black/70"
-                    )}
-                    onMouseEnter={() => {
-                      if (window.matchMedia("(hover: hover)").matches) {
-                        setHoveredIndex({ circle: 'outer', index });
-                        setHoveredRing('outer');
-                      }
-                    }}
-                    onMouseLeave={() => {
-                      setHoveredIndex(null);
-                      setHoveredRing(null);
-                    }}
-                    onClick={() => onItemClick?.(item)}
-                  >
-                    {item.icon}
-                  </div>
-                </div>
-              );
-            })}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="w-[92%] h-[92%] rounded-full border border-white/15" />
           </div>
         )}
 
-        {/* Center element - Empty as requested */}
+        {/* Inner rotating container */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            animation: `spin ${innerDuration} linear infinite`,
+            animationPlayState: isPaused || hoveredRing === "inner" ? "paused" : "running",
+          }}
+        >
+          {items.map((item, idx) =>
+            renderPlanet(item, idx, items.length, 31, "inner", innerDuration)
+          )}
+        </div>
+
+        {/* Outer rotating container */}
+        {outerItems && (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              animation: `spin ${outerDuration} linear infinite reverse`,
+              animationPlayState: isPaused || hoveredRing === "outer" ? "paused" : "running",
+            }}
+          >
+            {outerItems.map((item, idx) =>
+              renderPlanet(item, idx, outerItems.length, 44, "outer", outerDuration)
+            )}
+          </div>
+        )}
+
+        {/* Live Central Reactor Core */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="w-12 h-12 md:w-20 md:h-20 rounded-full" />
+          <div className="pointer-events-auto relative z-10 w-[122px] h-[122px] sm:w-[164px] sm:h-[164px] rounded-full border border-white/15 bg-zinc-950/90 backdrop-blur-2xl shadow-[0_0_50px_rgba(139,92,246,0.25)] flex items-center justify-center p-2.5 sm:p-3 text-center">
+            {centerContent}
+          </div>
         </div>
       </div>
     </div>

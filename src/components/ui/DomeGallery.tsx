@@ -22,6 +22,7 @@ type DomeGalleryProps = {
   imageBorderRadius?: string;
   openedImageBorderRadius?: string;
   grayscale?: boolean;
+  loading?: 'lazy' | 'eager';
 };
 
 type ItemDef = {
@@ -156,7 +157,8 @@ export default function DomeGallery({
   openedImageHeight = 'auto',
   imageBorderRadius = '30px',
   openedImageBorderRadius = '20px',
-  grayscale = true
+  grayscale = true,
+  loading = 'lazy'
 }: DomeGalleryProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -766,7 +768,7 @@ export default function DomeGallery({
                   onClick={onTileClick}
                   onPointerUp={onTilePointerUp}
                 >
-                  <img src={it.src} draggable={false} alt={it.alt} />
+                  <img src={it.src} draggable={false} alt={it.alt} loading={loading} />
                 </div>
               </div>
             ))}

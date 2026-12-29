@@ -32,7 +32,7 @@ export function KineticPhilosophy() {
                 transition={{ delay: 1, duration: 1 }}
                 className="mt-4 text-sm text-muted-foreground font-mono"
             >
-        // Code is Poetry
+                {`// Code is Poetry`}
             </motion.p>
         </div>
     );

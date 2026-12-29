@@ -72,8 +72,11 @@ export function ShaderPlane({
 
   useFrame((state) => {
     if (mesh.current) {
-      uniforms.time.value = state.clock.elapsedTime
-      uniforms.intensity.value = 1.0 + Math.sin(state.clock.elapsedTime * 2) * 0.3
+      const mat = mesh.current.material as THREE.ShaderMaterial
+      if (mat.uniforms?.time && mat.uniforms?.intensity) {
+        mat.uniforms.time.value = state.clock.elapsedTime
+        mat.uniforms.intensity.value = 1.0 + Math.sin(state.clock.elapsedTime * 2) * 0.3
+      }
     }
   })
 
@@ -103,7 +106,11 @@ export function EnergyRing({
   useFrame((state) => {
     if (mesh.current) {
       mesh.current.rotation.z = state.clock.elapsedTime
-      mesh.current.material.opacity = 0.5 + Math.sin(state.clock.elapsedTime * 3) * 0.3
+      const material = mesh.current.material
+      if (!Array.isArray(material) && "opacity" in material) {
+        ;(material as THREE.MeshBasicMaterial).opacity =
+          0.5 + Math.sin(state.clock.elapsedTime * 3) * 0.3
+      }
     }
   })
 

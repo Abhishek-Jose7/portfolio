@@ -128,19 +128,16 @@ export const TextRevealCardDescription = ({
 };
 
 const Stars = () => {
-    const randomMove = () => Math.random() * 4 - 2;
-    const randomOpacity = () => Math.random();
-    const random = () => Math.random();
     return (
         <div className="absolute inset-0">
             {[...Array(80)].map((_, i) => (
                 <span
                     key={`star-${i}`}
                     style={{
-                        top: `${random() * 100}%`,
-                        left: `${random() * 100}%`,
-                        animationDelay: `${random() * 5}s`,
-                        animationDuration: `${random() * 10 + 10}s`,
+                        top: `${((i * 37) % 97) + 1}%`,
+                        left: `${((i * 53) % 97) + 1}%`,
+                        animationDelay: `${(i % 5) * 0.9}s`,
+                        animationDuration: `${10 + (i % 7) * 1.5}s`,
                     }}
                     className="animate-twinkle absolute h-0.5 w-0.5 rounded-full bg-white"
                 ></span>

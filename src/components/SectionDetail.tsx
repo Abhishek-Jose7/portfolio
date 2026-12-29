@@ -356,11 +356,20 @@ export function SectionDetail({ section, item, onClose }: SectionDetailProps) {
     </div>
   )
 
-  const renderAchievementsDetail = () => (
+  const renderAchievementsDetail = () => {
+    const achievements = portfolioData.achievements as Array<{
+      id: string
+      title: string
+      category: string
+      date: string
+      description: string
+    }>
+
+    return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold mb-4">Achievements & Awards</h2>
 
-      {portfolioData.achievements.map((achievement) => (
+      {achievements.map((achievement) => (
         <div key={achievement.id} className="glass rounded-lg p-4">
           <div className="flex items-start justify-between mb-2">
             <h3 className="text-lg font-semibold">{achievement.title}</h3>
@@ -399,7 +408,8 @@ export function SectionDetail({ section, item, onClose }: SectionDetailProps) {
         ))}
       </div>
     </div>
-  )
+    )
+  }
 
   const renderContactDetail = () => (
     <div className="space-y-6">

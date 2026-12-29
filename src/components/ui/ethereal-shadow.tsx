@@ -107,6 +107,7 @@ export function EtherealShadow({
             style={{
                 overflow: "hidden",
                 position: "relative",
+                isolation: "isolate",
                 width: "100%",
                 height: "100%",
                 ...style
@@ -116,6 +117,7 @@ export function EtherealShadow({
                 style={{
                     position: "absolute",
                     inset: -displacementScale,
+                    pointerEvents: "none",
                     filter: animationEnabled ? `url(#${id}) blur(4px)` : "none"
                 }}
             >
@@ -189,6 +191,7 @@ export function EtherealShadow({
                     style={{
                         position: "absolute",
                         inset: 0,
+                        pointerEvents: "none",
                         backgroundImage: `url("https://framerusercontent.com/images/g0QcWrxr87K0ufOxIUFBakwYA8.png")`,
                         backgroundSize: noise.scale * 200,
                         backgroundRepeat: "repeat",

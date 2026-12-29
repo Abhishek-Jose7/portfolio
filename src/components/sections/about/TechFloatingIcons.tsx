@@ -1,10 +1,9 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Text, Environment } from "@react-three/drei";
+import { Canvas } from "@react-three/fiber";
+import { Float, Text } from "@react-three/drei";
 import { useTheme } from "@/components/ThemeProvider";
-import { useMemo, useRef } from "react";
-import * as THREE from "three";
+import { useMemo } from "react";
 
 const technologies = [
     "React", "Next.js", "TypeScript", "Node.js",
@@ -20,7 +19,6 @@ function FloatingWord({ word, position, color }: { word: string; position: [numb
                 color={color}
                 anchorX="center"
                 anchorY="middle"
-                font="/fonts/Inter-Bold.ttf" // Fallback font, might need to ensure it exists or use default
             >
                 {word}
             </Text>
@@ -36,25 +34,26 @@ function Scene() {
 
     const words = useMemo(() => {
         return technologies.map((tech, i) => {
-            const x = (Math.random() - 0.5) * 8;
-            const y = (Math.random() - 0.5) * 6;
-            const z = (Math.random() - 0.5) * 4;
+            const angle = (i / technologies.length) * Math.PI * 2;
+            const radius = 2.6 + (i % 2) * 0.8;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle * 1.3) * 1.8;
+            const z = ((i % 3) - 1) * 1.2;
             return {
                 text: tech,
                 position: [x, y, z] as [number, number, number],
-                color: Math.random() > 0.5 ? color : accent
+                color: i % 2 === 0 ? color : accent
             };
         });
     }, [color]);
 
     return (
         <>
-            <ambientLight intensity={0.5} />
-            <pointLight position={[10, 10, 10]} />
+            <ambientLight intensity={0.8} />
+            <pointLight position={[10, 10, 10]} intensity={1.2} />
             {words.map((word, i) => (
                 <FloatingWord key={i} word={word.text} position={word.position} color={word.color} />
             ))}
-            <Environment preset="city" />
         </>
     );
 }
